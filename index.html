@@ -87,7 +87,19 @@ dialog table{border-collapse:collapse;width:100%;font-size:13.5px}
 dialog th,dialog td{text-align:left;padding:5px 8px;border-bottom:1px solid #eef1ec;vertical-align:top}
 @media (max-width:820px){body{height:auto}.main{grid-template-columns:1fr}.mapwrap{order:-1;height:62vh;min-height:360px}.rail{border-right:0;overflow:visible}}
 @media print{.rail,.seg,.btn,.status,.leaflet-control-zoom,.leaflet-control-layers{display:none!important}.main{grid-template-columns:1fr}body{height:100vh}.bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Embedded in the website: grow to full content height, no inner scrolling */
+html.embedded,html.embedded body{height:auto;overflow:hidden}
+html.embedded .main{flex:none}
+html.embedded .rail{overflow:visible}
+html.embedded .mapwrap{height:720px;position:sticky;top:0}
+@media (max-width:820px){html.embedded .mapwrap{height:440px;min-height:0;position:relative}}
 </style>
+<script>
+if(window.self!==window.top){document.documentElement.classList.add("embedded");
+  addEventListener("DOMContentLoaded",function(){var last=0;function send(){var h=Math.ceil(document.body.getBoundingClientRect().height);if(h!==last){last=h;parent.postMessage({type:"premier-sales-map-height",height:h},"*")}}
+    new ResizeObserver(send).observe(document.body);addEventListener("load",send);send()})}
+</script>
 </head>
 <body>
 <header class="bar">
