@@ -323,7 +323,9 @@ function renderPins(){pinLayer.clearLayers();for(const r of recs)r.m=null;
     m.bindPopup(()=>card(s),{maxWidth:290});s.m=m;pinLayer.addLayer(m)}}
   if(view!=="pins"&&shown.length&&L.heatLayer){heatLayer=L.heatLayer(shown.map(s=>[s.lat,s.lng,1]),{radius:20,blur:18,maxZoom:10,minOpacity:.35,gradient:{.3:"#2f9e3a",.55:"#9acb2f",.72:"#ffd21f",.88:"#f5781f",1:"#d11a1a"}}).addTo(map);
     if(view==="both")pinLayer.eachLayer(l=>l.bringToFront&&l.bringToFront())}}
+let pendingFit=false;
 function fitTo(){const list=shown.length?shown:recs;if(!list.length)return;
+  const sz=map.getSize();if(!sz.x||!sz.y){pendingFit=true;return}pendingFit=false;
   const la=list.map(r=>r.lat).sort((a,b)=>a-b),lo=list.map(r=>r.lng).sort((a,b)=>a-b),q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))],t=list.length>200?.004:0;
   map.fitBounds([[q(la,t),q(lo,t)],[q(la,1-t),q(lo,1-t)]],{padding:[40,40],maxZoom:14})}
 function setStatus(msg){const s=$("status");if(msg){s.textContent=msg;s.hidden=false;return}
@@ -450,7 +452,7 @@ $("legAll").onclick=()=>{hiddenCats=new Set();applyFilters(false)};
 $("missBtn").onclick=()=>{const tb=$("missBody");tb.textContent="";missed.slice(0,500).forEach(m=>{const tr=document.createElement("tr");[m.row,m.addr||"(blank)",m.dealer,m.why].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
   $("missNote").textContent=(missed.length>500?"Showing the first 500 of "+missed.length.toLocaleString()+". ":"")+"Row numbers match your sheet. Fix the ZIP or address in the sheet and upload it again.";$("missDlg").showModal()};
 $("missClose").onclick=()=>$("missDlg").close();
-new ResizeObserver(()=>map.invalidateSize()).observe($("mapwrap"));
+new ResizeObserver(()=>{map.invalidateSize();const sz=map.getSize();if(pendingFit&&sz.x&&sz.y)fitTo()}).observe($("mapwrap"));
 
 /* ---------- save a map to share, and open a saved one ---------- */
 function snapshot(name,note){const hs=headers.slice(),cm=Object.assign({},colMap);let li=cm.lat,gi=cm.lng;
